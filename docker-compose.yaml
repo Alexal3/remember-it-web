@@ -9,8 +9,16 @@ services:
     env_file:
       - .env
     command: sh -c "npm install && npm run start"
-  
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: cimg/mysql:5.7
     env_file:
       - .env
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pdb_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
